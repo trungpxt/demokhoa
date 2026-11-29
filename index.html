@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sổ điểm rèn luyện</title>
+<style>
+:root{--bg:#FBF9F4;--card:#fff;--ink:#2E2A26;--soft:#6B6459;--line:#EAE3D6;--sage:#BFE3D0;--sageink:#2F5C46;--peach:#F5D9C6;--peachink:#7A4423;--sky:#C6DCEE;--skyink:#2C4E68;--lav:#E2D7F2;--lavink:#4F3A72;--red:#C0594A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1C1B18;--card:#252420;--ink:#F1ECE2;--soft:#A79F90;--line:#38352D;--sage:#2F5C46;--sageink:#C9EBD8;--peach:#5A3A26;--peachink:#F3D3B8;--sky:#2C4E68;--skyink:#CDE3F4;--lav:#3B2E55;--lavink:#E6DAF7;--red:#E58A7B}}
+:root[data-theme="dark"]{--bg:#1C1B18;--card:#252420;--ink:#F1ECE2;--soft:#A79F90;--line:#38352D;--sage:#2F5C46;--sageink:#C9EBD8;--peach:#5A3A26;--peachink:#F3D3B8;--sky:#2C4E68;--skyink:#CDE3F4;--lav:#3B2E55;--lavink:#E6DAF7;--red:#E58A7B}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1200px;margin:0 auto;padding:14px 14px 60px}
+h1{font-size:19px;margin:0 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--soft);padding:8px 14px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--sage);color:var(--sageink);border-color:var(--sage)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+input,select,textarea,button{font:inherit;color:var(--ink)}
+input,select,textarea{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);max-width:100%}
+.btn{border:none;background:var(--sage);color:var(--sageink);font-weight:700;padding:9px 16px;border-radius:9px;cursor:pointer}
+.btn.g{background:var(--bg);border:1px solid var(--line);color:var(--ink);font-weight:600}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.f label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--soft);font-weight:600}
+.w{overflow:auto;max-height:72vh;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;font-size:13px;width:max-content;min-width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{position:sticky;top:0;background:var(--card);z-index:2;font-size:12px;color:var(--soft)}
+th.v{white-space:normal;min-width:84px;max-width:110px;vertical-align:bottom}
+td.n,th.n{position:sticky;left:0;background:var(--card);text-align:left;z-index:1;min-width:170px}
+th.n{z-index:3}
+.neg{color:var(--red);font-weight:700}.pos{color:var(--sageink);font-weight:700}.z{color:var(--line)}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:700;font-size:12px}
+.t0{background:var(--peach);color:var(--peachink)}.t1{background:var(--sky);color:var(--skyink)}.t2{background:var(--lav);color:var(--lavink)}.t3{background:var(--sage);color:var(--sageink)}
+.s{color:var(--soft);font-size:12.5px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:9px;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.ov .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:340px;width:100%}
+.ov .box p{margin:0 0 16px}
+.ov .row{display:flex;gap:8px;justify-content:flex-end}
+.ov .box.big{max-width:560px;max-height:88vh;overflow:auto}
+summary{cursor:pointer}
+@media print{
+ body *{visibility:hidden}
+ .ov,.ov *{visibility:visible}
+ .ov{position:absolute;left:0;top:0;width:100%;background:#fff;padding:12px}
+ .ov .box{max-height:none;box-shadow:none;border:none}
+ .ov .row,.ov button{display:none}
+}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const R2=(l,p)=>l.map(x=>[x,p]);
+const CAT=[
+["Nhóm 01 – Thường xuyên",[["Đi học trễ",-2],["Không điểm danh trên máy",-3],["Mặc đồng phục không đúng quy định",-2],["Nghỉ học có phép buổi chiều",-1],["Nghỉ học có phép buổi sáng",-1],["Nghỉ học không phép buổi chiều",-3],["Nghỉ học không phép buổi sáng",-3],["Nói chuyện, mất trật tự trong giờ học/sinh hoạt",-1],["Trốn tiết, bỏ giờ, trốn giờ sinh hoạt",-3]]],
+["Nhóm 02 – Tác phong, trật tự",R2(["Ăn vụng trong lớp","Áo bỏ ngoài quần","Áo không phù hiệu","Chạy, nhảy, đùa giỡn trong lớp/hành lang","Đổi chỗ, ngồi sai sơ đồ lớp","Mang bóng/chơi bóng trong trường không đúng quy định","Mang cặp, giày sai quy định","Ngủ gật trong giờ học","Nhuộm tóc, đeo bông tai, tóc hớt kiểu không phù hợp quy định","Nói tục, chửi thề trong trường","Sử dụng điện thoại trong giờ học/sinh hoạt không được phép","Tô son, sơn móng tay, nhuộm tóc không đúng quy định","Xả rác trong lớp, dưới sân"],-2)],
+["Nhóm 03 – Học tập",R2(["Chép bài không đầy đủ","Học môn khác/làm việc riêng trong giờ học","Không chép bài trong giờ học","Không làm bài tập trên lớp","Không làm bài tập về nhà","Không mang SGK, đề cương","Không mang tập","Lơ ra, không tập trung trong giờ học"],-2).concat([["Trao đổi bài trong giờ kiểm tra",-5]])],
+["Nhóm 03 – Điểm cộng học tập",R2(["Hoàn thành đầy đủ bài tập trong tuần","Tích cực phát biểu/xây dựng bài","Giúp đỡ bạn trong học tập đúng cách","Có tiến bộ rõ rệt về học tập","Có thành tích tốt trong kiểm tra/học tập"],2).concat([["Đạt thành tích học tập nổi bật cấp lớp/trung tâm",4]])],
+["Nhóm 04 – Vi phạm nghiêm trọng",R2(["Đánh nhau trong/ngoài nhà trường","Đùa giỡn gây hư hỏng tài sản nhà trường","Gây gổ, mất đoàn kết trong/ngoài nhà trường","Mang/chơi các trò chơi mang tính chất cờ bạc","Mang/sử dụng chất gây nghiện trong trường học","Mang/sử dụng rượu, bia, chất kích thích","Mang/sử dụng thuốc lá điện tử trong trường","Mang/sử dụng thuốc lá trong trường","Mang vật dụng không được phép vào trường","Mang vật dụng nguy hiểm vào trường","Sử dụng tài liệu trong giờ kiểm tra","Xúc phạm, vô lễ với giáo viên/nhân viên nhà trường"],-10)]
+];
+const ITEMS=[];CAT.forEach((g,gi)=>g[1].forEach(x=>ITEMS.push({g:g[0],sev:gi==4,label:x[0],pts:x[1]})));
+const BY=Object.fromEntries(ITEMS.map(i=>[i.label,i]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>d?String(d).split('-').reverse().join('/'):'';
+const now=new Date(),pad=n=>String(n).padStart(2,'0');
+const today=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const S={db:null,classes:{},cid:'',month:today.slice(0,7),cls:null,rec:[],tab:'log',all:false,pending:null,ask:'',pfile:'',newc:'',detail:'',allm:{},sem:'',gs:{url:'',token:'',status:'',busy:false},
+ f:{code:'',date:today,item:ITEMS[0].label,pts:ITEMS[0].pts,custom:'',note:''}};
+let unsubs=[],q=Promise.resolve();
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400)}
+function save(path,data){q=q.then(()=>S.db.doc(path).set(data)).then(()=>true).catch(e=>{toast('KHÔNG lưu được: '+(e.message||e.code||'lỗi không rõ'));return false});return q}
+const mpath=()=>`lop/${S.cid}/thang/${S.month}`;
+function resub(){
+ unsubs.forEach(u=>u());unsubs=[];S.cls=null;S.rec=[];S.allm={};
+ if(!S.cid){render();return}
+ unsubs.push(S.db.doc('lop/'+S.cid).onSnapshot(s=>{S.cls=s.exists?s.data():null;render()},e=>toast(e.message)));
+ unsubs.push(S.db.collection('lop/'+S.cid+'/thang').onSnapshot(sn=>{const m={};sn.docs.forEach(d=>{m[d.id]=(d.data().records||[])});S.allm=m;render()},e=>toast(e.message)));
+ unsubs.push(S.db.doc(mpath()).onSnapshot(s=>{S.rec=s.exists?(s.data().records||[]):[];render()},e=>toast(e.message)));
+}
+async function init(){
+ S.db=await claude.use('db');
+ if(!S.db){render();return}
+ S.db.doc('settings/gsheets').onSnapshot(d=>{
+  if(d.exists){const v=d.data();S.gs.url=v.url||'';S.gs.token=v.token||'';render()}
+ },()=>{});
+ S.db.collection('lop').onSnapshot(sn=>{
+  S.classes={};sn.docs.forEach(d=>S.classes[d.id]=d.data());
+  if(!S.classes[S.cid]){S.cid=Object.keys(S.classes)[0]||'';resub()}else render();
+ },e=>toast(e.message));
+ render();
+}
+function setC(v){S.cid=v;resub()}
+function setM(v){if(!v)return;S.month=v;if(!S.f.date.startsWith(v))S.f.date=v+'-01';resub()}
+async function addClass(){
+ const n=S.newc.trim();if(!n)return;const id='c'+Date.now().toString(36);
+ S.newc='';S.cid=id;await save('lop/'+id,{name:n,students:[]});resub();
+}
+function setF(k,v){S.f[k]=v}
+function setItem(v){S.f.item=v;if(BY[v])S.f.pts=BY[v].pts;render()}
+function addRec(){
+ const f=S.f,label=f.item==='__c'?f.custom.trim():f.item,pts=parseInt(f.pts,10);
+ if(!f.code)return toast('Chọn học sinh');if(!label)return toast('Nhập tên hoạt động/lỗi');if(!pts)return toast('Nhập số điểm (khác 0)');
+ if(!f.date.startsWith(S.month))return toast('Ngày phải nằm trong tháng đang chọn');
+ S.rec=[{id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),code:f.code,date:f.date,label,pts,note:f.note.trim()},...S.rec];
+ f.note='';render();save(mpath(),{records:S.rec}).then(ok=>{if(ok){toast('Đã ghi nhận');autoSync()}});
+}
+function delRec(id){if(S.ask!==id){S.ask=id;render();return}S.ask='';S.rec=S.rec.filter(r=>r.id!==id);render();save(mpath(),{records:S.rec}).then(ok=>{if(ok){toast('Đã xóa');autoSync()}})}
+const cs=v=>String(v??'').trim();
+function build(rows){
+ const seen=new Set(),ok=[];let dup=0;
+ rows.forEach(c=>{if(!c[0]||!c[1])return;if(seen.has(c[0])){dup++;return}seen.add(c[0]);ok.push({code:c[0],name:c[1],gender:c[2]||'',dob:c[3]||''})});
+ return{ok,dup};
+}
+function norm(rows){
+ return rows.map(c=>c.map(cs)).filter(c=>c.length>=2).map(c=>(/^\d+$/.test(c[0])&&c.length>=3)?c.slice(1):c).filter(c=>!/^(mã|stt)/i.test(c[0]));
+}
+function parsePaste(t){return build(norm(t.split(/\r?\n/).map(l=>l.split(/\t|;/))))}
+function fromSheet(rows){
+ const hi=rows.findIndex(r=>r.some(c=>/^mã/i.test(cs(c)))&&r.some(c=>/họ/i.test(cs(c))));
+ if(hi<0)return build(norm(rows));
+ const h=rows[hi].map(cs),ix=re=>h.findIndex(c=>re.test(c));
+ const a=ix(/^mã/i),b=ix(/họ/i),g=ix(/giới/i),d=ix(/sinh/i);
+ return build(rows.slice(hi+1).map(r=>[cs(r[a]),cs(r[b]),g>=0?cs(r[g]):'',d>=0?cs(r[d]):'']));
+}
+function byPattern(rows){
+ const codeRe=/^\d{1,2}[A-Za-zÀ-ỹ]\d{1,3}\s*[-_.\/]?\s*\d{1,3}$/,dateRe=/\d{1,2}\s*[\/.-]+\s*\d{1,2}\s*[\/.-]+\s*\d{4}/,gRe=/^(nam|nữ|nu)$/i,out=[];
+ rows.forEach(r=>{
+  const c=r.map(cs),i=c.findIndex(x=>codeRe.test(x));if(i<0)return;
+  const nm=c.slice(i+1).find(x=>/[A-Za-zÀ-ỹ]/.test(x)&&!gRe.test(x)&&!dateRe.test(x));if(!nm)return;
+  out.push([c[i],nm,c.find(x=>gRe.test(x))||'',c.find(x=>dateRe.test(x))||'']);
+ });
+ return build(out);
+}
+function readWb(wb){
+ let best=null;
+ wb.SheetNames.forEach(n=>{
+  const ws=wb.Sheets[n];let R=0,C=0,any=false;
+  Object.keys(ws).forEach(k=>{if(k[0]==='!')return;const c=XLSX.utils.decode_cell(k);any=true;if(c.r>R)R=c.r;if(c.c>C)C=c.c});
+  if(!any)return;
+  ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:R,c:C}});
+  const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:'',dateNF:'dd/mm/yyyy',blankrows:false});
+  const h=fromSheet(rows),p=byPattern(rows),res=p.ok.length>h.ok.length?p:h;
+  res.rows=rows.length;res.sheet=n;res.how=res===p?'theo dáng dữ liệu':'theo tiêu đề cột';
+  res.sample=rows.slice(0,6).map(r=>r.map(cs).filter(Boolean).slice(0,7).join(' | '));
+  if(!best||res.ok.length>best.ok.length)best=res;
+ });
+ return best||{ok:[],dup:0,rows:0,sheet:'',sample:[]};
+}
+function onFile(inp){
+ const f=inp.files[0];if(!f)return;
+ if(typeof XLSX==='undefined')return toast('Không tải được bộ đọc Excel, hãy dùng ô dán bên dưới');
+ const rd=new FileReader();
+ rd.onload=e=>{try{
+  const wb=XLSX.read(e.target.result,{type:'array'});
+  S.pending=readWb(wb);
+  S.pfile=f.name;render();
+ }catch(err){toast('Không đọc được file: '+err.message)}};
+ rd.readAsArrayBuffer(f);
+}
+function pvText(){const p=S.pending;if(!p)return'';return(S.pfile?S.pfile+': ':'')+`đọc được ${p.ok.length} học sinh`+(p.dup?`, bỏ ${p.dup} dòng trùng mã`:'')+(p.rows?` (file có ${p.rows} dòng có dữ liệu, trang tính “${p.sheet}”, đọc ${p.how})`:'')+(p.ok.length?'. Xem thử bên dưới rồi bấm Lưu.':'. Không thấy dòng hợp lệ (cần có cột Mã và Họ tên).')}
+function onPaste(v){S.pending=v.trim()?parsePaste(v):null;S.pfile='';document.getElementById('pv').textContent=pvText()}
+function askCancelRoster(){S.confirmCancel=true;render()}
+function closeConfirm(){S.confirmCancel=false;render()}
+function doCancelRoster(){
+ S.confirmCancel=false;
+ if(!S.cid)return render();
+ const name=(S.classes[S.cid]||{}).name||'';
+ S.cls={name,students:[]};S.pending=null;S.pfile='';render();
+ save('lop/'+S.cid,{name,students:[]}).then(ok=>{if(ok){toast('Đã hủy danh sách');autoSync()}});
+}
+function saveRoster(){
+ const p=S.pending;if(!p||!p.ok.length)return toast('Chưa có danh sách hợp lệ');
+ if(!S.cid)return toast('Hãy thêm lớp trước');
+ const name=(S.classes[S.cid]||{}).name||'';
+ const n=p.ok.length;S.cls={name,students:p.ok};S.pending=null;S.pfile='';render();toast('Đang lưu…');
+ save('lop/'+S.cid,{name,students:p.ok}).then(ok=>{if(ok){toast('Đã lưu '+n+' học sinh');autoSync()}});
+}
+function saveGs(){
+ save('settings/gsheets',{url:S.gs.url||'',token:S.gs.token||''}).then(ok=>ok&&toast('Đã lưu cấu hình đồng bộ'));
+}
+function calcRecordsForSync(){
+ const nm=Object.fromEntries((S.cls?.students||[]).map(s=>[s.code,s.name]));
+ return S.rec.map(r=>({id:r.id,date:r.date,studentCode:r.code,studentName:nm[r.code]||r.code,content:r.label,group:BY[r.label]?BY[r.label].g:'',points:r.pts,note:r.note||''}));
+}
+function calcSummaryForSync(){
+ return (S.cls?.students||[]).map(s=>{
+  let plus=0,minus=0,sev=false,n=0;
+  S.rec.filter(r=>r.code===s.code).forEach(r=>{if(r.pts<0){minus+=r.pts;n++}else plus+=r.pts;if(BY[r.label]?.sev)sev=true});
+  const sc=Math.max(0,Math.min(100,100+minus+plus));
+  return{code:s.code,name:s.name,plus,minus:Math.abs(minus),final:sc,rank:sev?'Chưa đạt':xl(sc)[0],violations:n};
+ });
+}
+async function gsSyncNow(silent){
+ if(!S.cid)return silent||toast('Chưa chọn lớp');
+ if(!S.gs.url)return silent||toast('Chưa nhập URL Web App Google Sheets');
+ S.gs.busy=true;S.gs.status='Đang đồng bộ...';render();
+ const payload={
+  classCode:S.cid,className:(S.classes[S.cid]||{}).name||'',month:S.month,
+  students:(S.cls?.students||[]),records:calcRecordsForSync(),summary:calcSummaryForSync(),
+ };
+ try{
+  const res=await fetch(S.gs.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+   body:JSON.stringify({token:S.gs.token||'',action:'sync_all',payload})});
+  const j=await res.json().catch(()=>({ok:false,error:'Phản hồi không hợp lệ'}));
+  S.gs.busy=false;
+  S.gs.status=j.ok?('Đồng bộ thành công lúc '+new Date().toLocaleTimeString('vi-VN')):('Đồng bộ thất bại: '+(j.error||'lỗi không rõ'));
+ }catch(e){
+  S.gs.busy=false;S.gs.status='Đồng bộ thất bại: '+e.message;
+ }
+ render();
+}
+function autoSync(){if(S.gs.url)gsSyncNow(true)}
+function openDetail(codeEnc){S.detail=decodeURIComponent(codeEnc);render()}
+function closeDetail(){S.detail='';render()}
+const clamp=v=>Math.max(0,Math.min(100,v)),pad2=n=>String(n).padStart(2,'0');
+function semOf(month){
+ const y=+month.slice(0,4),m=+month.slice(5,7);
+ if(m>=9)return{key:y+'-HK1',label:'Học kỳ I',years:y+'–'+(y+1),months:[9,10,11,12].map(k=>y+'-'+pad2(k))};
+ if(m<=5)return{key:(y-1)+'-HK2',label:'Học kỳ II',years:(y-1)+'–'+y,months:[1,2,3,4,5].map(k=>y+'-'+pad2(k))};
+ return null;
+}
+function semByKey(key){const y=+key.slice(0,4);return key.endsWith('HK1')?semOf(y+'-09'):semOf((y+1)+'-01')}
+function dataMap(){return{...S.allm,[S.month]:S.rec}}
+function netOf(recs,code){let plus=0,minus=0,n=0,sev=false;(recs||[]).filter(r=>r.code===code).forEach(r=>{if(r.pts<0){minus+=r.pts;n++}else plus+=r.pts;if(BY[r.label]?.sev)sev=true});return{plus,minus,n,sev}}
+function opening(code,month,data){
+ const sem=semOf(month);if(!sem)return 100;
+ let bal=100;
+ sem.months.forEach(m=>{if(m<month&&(data[m]||[]).length){const x=netOf(data[m],code);bal=clamp(bal+x.plus+x.minus)}});
+ return bal;
+}
+function detailModal(){
+ if(!S.detail)return'';
+ const s=(S.cls?.students||[]).find(x=>x.code===S.detail);
+ if(!s)return'';
+ const items=S.rec.filter(r=>r.code===S.detail).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ let plus=0,minus=0,sev=false;
+ items.forEach(r=>{if(r.pts<0)minus+=r.pts;else plus+=r.pts;if(BY[r.label]?.sev)sev=true});
+ const open=opening(S.detail,S.month,dataMap()),sc=clamp(open+minus+plus),rk=sev?['Chưa đạt ⚠','t0']:xl(sc);
+ const clsName=(S.classes[S.cid]||{}).name||'';
+ const row=r=>{
+  const known=BY[r.label];
+  const kind=r.pts<0?(known?'Vi phạm':'Vi phạm (tự nhập)'):(known?'Hoạt động/điểm cộng':'Hoạt động (tự nhập)');
+  const grp=known?known.g:'';
+  return`<tr><td>${fmt(r.date)}</td><td style="text-align:left">${esc(r.label)}<br><span class="s">${esc(kind)}${grp?' · '+esc(grp):''}</span></td><td class="${r.pts<0?'neg':'pos'}">${r.pts>0?'+':''}${r.pts}</td><td class="s">${esc(r.note)}</td></tr>`;
+ };
+ return`<div class="ov" onclick="event.target===this&&closeDetail()"><div class="box big">
+ <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+  <div><h2 style="margin:0 0 2px">${esc(s.name)}</h2><span class="s">Mã HV: ${esc(s.code)} · Lớp ${esc(clsName)} · Tháng ${esc(S.month.split('-').reverse().join('/'))}</span></div>
+  <button class="btn g" onclick="closeDetail()">Đóng ✕</button>
+ </div>
+ <div style="margin:14px 0">
+  <span class="s">Điểm đầu tháng: <b>${open}</b>${open<100?' (còn lại từ tháng trước trong học kỳ)':''}</span><br>
+  <span class="s">Tổng điểm cộng:</span> <span class="pos">${plus>0?'+':''}${plus}</span>&nbsp;&nbsp;
+  <span class="s">Tổng điểm trừ:</span> <span class="neg">${minus}</span><br>
+  <b style="font-size:19px">Điểm cuối tháng: ${sc}/100</b> <span class="tag ${rk[1]}">${rk[0]}</span>
+ </div>
+ <div class="w" style="max-height:40vh"><table><tr><th>Ngày</th><th style="text-align:left">Nội dung</th><th>Điểm</th><th>Ghi chú</th></tr>
+ ${items.length?items.map(row).join(''):'<tr><td colspan="4" class="s">Chưa có ghi nhận nào trong tháng này.</td></tr>'}
+ </table></div>
+ <p style="margin-top:12px"><button class="btn g" onclick="window.print()">🖨️ In báo cáo</button></p>
+ </div></div>`;
+}
+function xl(s){return s<50?['Chưa đạt','t0']:s<65?['Đạt','t1']:s<80?['Khá','t2']:['Tốt','t3']}
+function summary(){
+ const st=S.cls?.students||[],used=new Set(S.rec.map(r=>r.label));
+ const cols=ITEMS.map(i=>i.label).filter(l=>S.all||used.has(l)).concat([...used].filter(l=>!BY[l]).sort());
+ const tot={},data=dataMap();
+ const rows=st.map(s=>{
+  const by={};let n=0,minus=0,plus=0,sev=false;
+  S.rec.filter(r=>r.code===s.code).forEach(r=>{by[r.label]=(by[r.label]||0)+r.pts;tot[r.label]=(tot[r.label]||0)+r.pts;
+   if(r.pts<0){minus+=r.pts;n++}else plus+=r.pts;if(BY[r.label]?.sev)sev=true});
+  const open=opening(s.code,S.month,data),sc=clamp(open+minus+plus);
+  return{s,by,n,minus,plus,sc,sev,open};
+ });
+ const cell=v=>v?`<td class="${v<0?'neg':'pos'}">${v>0?'+'+v:v}</td>`:'<td class="z">·</td>';
+ const head=cols.map(l=>`<th class="v">${esc(l)}${BY[l]?` <span class="s">(${BY[l].pts>0?'+':''}${BY[l].pts})</span>`:''}</th>`).join('');
+ const body=rows.map((r,i)=>{const x=r.sev?['Chưa đạt ⚠','t0']:xl(r.sc);
+  return`<tr><td class="n">${i+1}. <button class="btn g" style="padding:2px 8px" onclick="openDetail('${encodeURIComponent(r.s.code)}')">${esc(r.s.name)}</button><br><span class="s">${esc(r.s.code)}</span></td>${cols.map(l=>cell(r.by[l])).join('')}<td>${r.open}</td><td>${r.n}</td>${cell(r.minus)}${cell(r.plus)}<td><b>${r.sc}</b></td><td><span class="tag ${x[1]}">${x[0]}</span></td></tr>`}).join('');
+ const foot=`<tr><td class="n"><b>Tổng cộng cột</b></td>${cols.map(l=>cell(tot[l])).join('')}<td></td><td>${rows.reduce((a,r)=>a+r.n,0)}</td><td class="neg">${rows.reduce((a,r)=>a+r.minus,0)}</td><td class="pos">${rows.reduce((a,r)=>a+r.plus,0)}</td><td><b>${rows.length?Math.round(rows.reduce((a,r)=>a+r.sc,0)/rows.length):0}</b></td><td class="s">TB lớp</td></tr>`;
+ return`<div class="w"><table><tr><th class="n">Học sinh</th>${head}<th>Điểm đầu tháng</th><th>Số lỗi</th><th>Tổng trừ</th><th>Tổng cộng</th><th>Điểm cuối tháng</th><th>Xếp loại</th></tr>${body}${foot}</table></div>`;
+}
+function yearTab(){
+ const st=S.cls?.students||[],data=dataMap(),keys=new Set();
+ Object.keys(data).filter(m=>(data[m]||[]).length).forEach(m=>{const sm=semOf(m);if(sm)keys.add(sm.key)});
+ const cur=semOf(S.month);if(cur)keys.add(cur.key);
+ const list=[...keys].sort();
+ if(!list.length)return'<div class="card">Chưa có học kỳ nào có ghi nhận. Hãy ghi nhận lỗi/hoạt động trong các tháng 9–12 (HK I) hoặc 1–5 (HK II).</div>';
+ if(!S.sem||!list.includes(S.sem))S.sem=cur?cur.key:list[list.length-1];
+ const sem=semByKey(S.sem),mh=m=>m.split('-').reverse().join('/');
+ const sel=`<label class="s">Học kỳ <select onchange="S.sem=this.value;render()">${list.map(k=>{const x=semByKey(k);return`<option value="${k}" ${k===S.sem?'selected':''}>${x.label} (${x.years})</option>`}).join('')}</select></label>`;
+ const months=sem.months.filter(m=>(data[m]||[]).length);
+ if(!st.length)return`<div class="card">${sel}<p class="s">Lớp chưa có danh sách học sinh.</p></div>`;
+ if(!months.length)return`<div class="card">${sel}<p class="s">Học kỳ này chưa có tháng nào được ghi nhận.</p></div>`;
+ const rows=st.map(s=>{
+  let bal=100;
+  const ms=months.map(m=>{const x=netOf(data[m],s.code),open=bal;bal=clamp(open+x.plus+x.minus);return{...x,open,close:bal,rk:x.sev?['Chưa đạt ⚠','t0']:xl(bal)}});
+  return{s,ms,plus:ms.reduce((a,x)=>a+x.plus,0),minus:ms.reduce((a,x)=>a+x.minus,0),final:bal,rk:xl(bal),bad:ms.filter(x=>x.sev).length};
+ });
+ const head=months.map(m=>`<th class="v">Tháng ${mh(m)}</th>`).join('');
+ const body=rows.map((r,i)=>`<tr><td class="n">${i+1}. <b>${esc(r.s.name)}</b><br><span class="s">${esc(r.s.code)}</span></td>${r.ms.map(x=>`<td><b>${x.close}</b> <span class="tag ${x.rk[1]}">${x.rk[0]}</span><br><span class="s">đầu tháng ${x.open} · <span class="pos">+${x.plus}</span> <span class="neg">${x.minus}</span></span></td>`).join('')}<td class="pos">+${r.plus}</td><td class="neg">${r.minus}</td><td><b>${r.final}</b></td><td><span class="tag ${r.rk[1]}">${r.rk[0]}</span>${r.bad?`<br><span class="s">${r.bad} tháng “Chưa đạt ⚠”</span>`:''}</td></tr>`).join('');
+ return`<div class="card"><div class="bar">${sel}</div><p class="s" style="margin-top:0">Quỹ điểm của học kỳ là 100. Mỗi tháng lấy <b>điểm còn lại của tháng trước</b> cộng/trừ tiếp (giới hạn 0–100), không tính trung bình. Ô mỗi tháng: điểm cuối tháng, xếp loại tháng, điểm đầu tháng, tổng cộng/trừ của tháng. <b>Điểm cuối học kỳ</b> là điểm sau tháng cuối cùng đã ghi nhận (${mh(months[months.length-1])}); xếp loại học kỳ theo thang: dưới 50 Chưa đạt, 50–65 Đạt, 65–80 Khá, từ 80 Tốt. Tháng 6–8 không thuộc học kỳ nào nên không tính ở đây.</p>
+ <div class="w"><table><tr><th class="n">Học sinh</th>${head}<th>Tổng cộng HK</th><th>Tổng trừ HK</th><th>Điểm cuối học kỳ</th><th>Xếp loại học kỳ</th></tr>${body}</table></div></div>`;
+}
+function render(){
+ const A=document.getElementById('app');
+ if(!S.db){A.innerHTML='<div class="card">Trang này cần mở trong Claude (đã đăng nhập) để lưu dữ liệu.</div>';return}
+ const st=S.cls?.students||[];
+ let h=`<h1>📒 Sổ điểm rèn luyện</h1><div class="bar"><select onchange="setC(this.value)">${Object.entries(S.classes).map(([id,c])=>`<option value="${id}" ${id===S.cid?'selected':''}>${esc(c.name)}</option>`).join('')||'<option>Chưa có lớp</option>'}</select>
+ <input type="month" value="${S.month}" onchange="setM(this.value)">
+ <input placeholder="Tên lớp mới, vd 12A06" value="${esc(S.newc)}" oninput="S.newc=this.value" style="width:160px"><button class="btn g" onclick="addClass()">+ Thêm lớp</button></div>`;
+ if(!S.cid){A.innerHTML=h+'<div class="card">Nhập tên lớp ở trên rồi bấm “Thêm lớp” để bắt đầu.</div>';return}
+ h+=`<div class="tabs">${[['log','Ghi nhận lỗi'],['sum','Bảng tổng hợp'],['year','Tổng kết học kỳ'],['ros','Danh sách lớp ('+st.length+')']].map(t=>`<button class="${S.tab===t[0]?'on':''}" onclick="S.tab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>`;
+ if(S.tab==='log'){
+  const f=S.f,nm=Object.fromEntries(st.map(s=>[s.code,s.name]));
+  h+=`<div class="card"><div class="f">
+  <label>Học sinh<select onchange="setF('code',this.value)"><option value="">-- Chọn --</option>${st.map(s=>`<option value="${esc(s.code)}" ${s.code===f.code?'selected':''}>${esc(s.code)} – ${esc(s.name)}</option>`).join('')}</select></label>
+  <label>Ngày<input type="date" value="${f.date}" min="${S.month}-01" max="${S.month}-31" onchange="setF('date',this.value)"></label>
+  <label>Lỗi / hoạt động<select onchange="setItem(this.value)">${CAT.map(g=>`<optgroup label="${g[0]}">${g[1].map(x=>`<option value="${esc(x[0])}" ${f.item===x[0]?'selected':''}>${esc(x[0])} (${x[1]>0?'+':''}${x[1]})</option>`).join('')}</optgroup>`).join('')}<option value="__c" ${f.item==='__c'?'selected':''}>Khác (hoạt động / tự nhập)…</option></select></label>
+  ${f.item==='__c'?`<label>Tên hoạt động / lỗi khác<input value="${esc(f.custom)}" oninput="setF('custom',this.value)"></label>`:''}
+  <label>Điểm (tự điền, có thể sửa)<input type="number" value="${f.pts}" oninput="setF('pts',this.value)"></label>
+  <label>Ghi chú<input value="${esc(f.note)}" oninput="setF('note',this.value)"></label></div>
+  <p><button class="btn" onclick="addRec()">Ghi nhận</button></p></div>
+  <div class="card"><b>Đã ghi nhận tháng ${S.month.split('-').reverse().join('/')} (${S.rec.length})</b><div class="w" style="margin-top:8px"><table><tr><th>Ngày</th><th class="n" style="position:static">Học sinh</th><th>Nội dung</th><th>Điểm</th><th>Ghi chú</th><th></th></tr>
+  ${[...S.rec].sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<tr><td>${fmt(r.date)}</td><td class="n" style="position:static">${esc(nm[r.code]||r.code)}</td><td style="text-align:left">${esc(r.label)}</td><td class="${r.pts<0?'neg':'pos'}">${r.pts>0?'+':''}${r.pts}</td><td class="s">${esc(r.note)}</td><td><button class="btn g" onclick="delRec('${r.id}')">${S.ask===r.id?'Bấm lần nữa để xóa':'Xóa'}</button></td></tr>`).join('')}</table></div></div>`;
+ }else if(S.tab==='year'){
+  h+=yearTab();
+ }else if(S.tab==='sum'){
+  h+=`<div class="card">
+  <details><summary><b>🔗 Đồng bộ Google Sheets</b> <span class="s">${S.gs.url?'(đã cấu hình)':'(chưa cấu hình)'}</span></summary>
+  <div style="margin-top:10px" class="f">
+   <label>URL Web App (Apps Script)<input placeholder="https://script.google.com/macros/s/.../exec" value="${esc(S.gs.url)}" oninput="S.gs.url=this.value"></label>
+   <label>Mã xác thực (token)<input placeholder="đặt trùng với SYNC_TOKEN trong Apps Script" value="${esc(S.gs.token)}" oninput="S.gs.token=this.value"></label>
+  </div>
+  <p><button class="btn g" onclick="saveGs()">Lưu cấu hình</button> <button class="btn" ${S.gs.busy?'disabled':''} onclick="gsSyncNow()">${S.gs.busy?'Đang đồng bộ...':'🔄 Đồng bộ Google Sheets ngay'}</button> ${S.gs.status?`<span class="s">${esc(S.gs.status)}</span>`:''}</p>
+  <p class="s">Đồng bộ tự động chạy sau khi ghi/xóa lỗi hoặc lưu/hủy danh sách (nếu đã cấu hình URL). Chưa cấu hình thì mọi chức năng khác của trang vẫn hoạt động bình thường.</p>
+  </details></div>`;
+  h+=`<div class="card"><p class="s" style="margin-top:0">Quỹ điểm mỗi học kỳ là 100 (HK I: tháng 9–12, HK II: tháng 1–5). Điểm cuối tháng = điểm đầu tháng + cộng − trừ (giới hạn 0–100) và chuyển sang tháng sau; tháng đầu học kỳ bắt đầu từ 100. Vi phạm nhóm 04 tự động xếp loại “Chưa đạt”. Mỗi ô là tổng điểm của học sinh ở lỗi đó.</p>
+  <label class="s"><input type="checkbox" ${S.all?'checked':''} onchange="S.all=this.checked;render()"> Hiện tất cả cột lỗi (kể cả chưa có ai vi phạm)</label><br><br>${summary()}</div>`;
+ }else{
+  h+=`<div class="card"><b>Nhập danh sách lớp từ file Excel</b>
+  <p class="s">Chọn file Excel (.xlsx, .xls) hoặc .csv. Trang tự tìm cột “Mã”, “Họ và tên”, “Giới tính”, “Ngày sinh”, nên dùng luôn file danh sách lớp của bạn được. Danh sách mới sẽ thay thế danh sách cũ của lớp này.</p>
+  <input type="file" accept=".xlsx,.xls,.csv" onchange="onFile(this)">
+  <p><span id="pv" class="s">${esc(pvText())}</span> ${S.pending&&S.pending.ok.length?'<button class="btn" onclick="saveRoster()">Lưu danh sách</button>':''}</p>
+  ${S.pending&&S.pending.ok.length?`<div class="w" style="max-height:260px"><table><tr><th>Mã</th><th>Họ tên</th><th>Giới tính</th><th>Ngày sinh</th></tr>${S.pending.ok.map(s=>`<tr><td>${esc(s.code)}</td><td style="text-align:left">${esc(s.name)}</td><td>${esc(s.gender)}</td><td>${esc(s.dob)}</td></tr>`).join('')}</table></div>`:''}
+  ${S.pending&&S.pending.sample?`<details style="margin-top:8px"><summary class="s">Xem dữ liệu thô trang đã đọc từ file</summary><pre class="s" style="white-space:pre-wrap">${esc(S.pending.sample.join('\n'))}</pre></details>`:''}
+  <details style="margin-top:10px"><summary class="s">Hoặc dán từ Excel</summary><textarea rows="5" style="width:100%;margin-top:6px" oninput="onPaste(this.value)"></textarea></details></div>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><b>Danh sách hiện tại (${st.length})</b>${st.length?'<button class="btn g" onclick="askCancelRoster()">Hủy danh sách</button>':''}</div><div class="w" style="margin-top:8px"><table><tr><th>Mã</th><th>Họ tên</th><th>Giới tính</th><th>Ngày sinh</th></tr>${st.map(s=>`<tr><td>${esc(s.code)}</td><td style="text-align:left">${esc(s.name)}</td><td>${esc(s.gender)}</td><td>${esc(s.dob)}</td></tr>`).join('')}</table></div></div>`;
+ }
+ A.innerHTML=h+(S.confirmCancel?`<div class="ov" onclick="event.target===this&&closeConfirm()"><div class="box"><p>Bạn có chắc chắn muốn hủy danh sách này không?</p><div class="row"><button class="btn g" onclick="closeConfirm()">Không</button><button class="btn" onclick="doCancelRoster()">Đồng ý</button></div></div></div>`:'')+detailModal();
+}
+init();
+</script>
+</body>
+</html>
